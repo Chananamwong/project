@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event & Counters</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+
+        .scheduler-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stage-card {
+            background-color: var(--bg-medium);
+            border-radius: 8px;
+            margin: 20px;
+            padding: 20px 25px;
+            border: 1px solid #4a627a;
+            transition: box-shadow 0.2s ease-in-out;
+        }
+
+        .stage-card:hover {
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #4a627a;
+        }
+
+        .stage-title {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .stage-controls .stage-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+            transition: opacity 0.2s ease-in-out, transform 0.1s ease-in-out;
+        }
+        .stage-controls .stage-btn:active {
+            transform: scale(0.95);
+        }
+
+        .stage-controls .stage-enable { background-color: var(--accent-blue); color: white; }
+        .stage-controls .stage-disable { background-color: #6c757d; color: white; }
+        .stage-controls .stage-delete { background-color: var(--accent-red); color: white; }
+
+        .stage-controls .stage-btn:not(.active) {
+            opacity: 0.4;
+        }
+
+        .stage-body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .time-setter, .device-setter {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .time-setter label, .device-setter label {
+            width: 70px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+
+        .time-inputs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-inputs input {
+            width: 70px;
+            padding: 10px;
+            text-align: center;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--bg-light);
+            color: var(--text-light);
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+        .time-inputs input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .time-inputs span {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            padding-bottom: 4px;
+        }
+
+        .device-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .device-buttons .device-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--accent-blue);
+            background-color: transparent;
+            color: var(--accent-blue);
+            border-radius: 20px; 
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .device-buttons .device-btn:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .device-buttons .device-btn.active {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .add-stage-container {
+            padding-top: 10px;
+            display: flex;
+            justify-content: flex-end; 
+            gap: 15px;
+        }
+
+        .add-stage-btn, .save-schedule-btn {
+            padding: 12px 30px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .add-stage-btn {
+            background-color: var(--accent-green);
+        }
+        .add-stage-btn:hover {
+            background-color: #2ecc71;
+        }
+        .save-schedule-btn {
+            background-color: var(--accent-blue);
+        }
+        .save-schedule-btn:hover {
+            background-color: #4b9fea;
+        }
+
+        .video-feed-section{
+            position: relative;
+            bottom: 25px;
+            right: 100px;
+        }
+
+        /* --- NEW Styles for Counter Section --- */
+        .counter-section {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px;
+            padding: 20px;
+            background-color: var(--bg-medium);
+            border-radius: 8px;
+            border: 1px solid #4a627a;
+            position: relative;
+            bottom: 35px;
+        }
+        .counter-box {
+            text-align: center;
+        }
+        .counter-box h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .counter-box .count-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        /* New Styles for Camera Selection */
+        .camera-select-container {
+            position: relative;
+            bottom: 25px;
+            align-items: center;
+            gap: 15px;
+            margin: 20px;
+            margin-bottom: 20px;
+            background-color: var(--bg-medium);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid #4a627a;
+        }
+
+        .camera-select-container label {
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .camera-select-container select {
+            padding: 8px 12px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--bg-light);
+            color: var(--text-light);
+            border-radius: 5px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease-in-out;
+        }
+
+        .camera-select-container select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .video-feed-section .camera1{
+            position: relative;
+            right: 22%;
+        }
+        .main-display-area {
+            display: flex;
+            flex-direction: row;
+            gap: 20px; /* ระยะห่างระหว่างวิดีโอกับกล่อง counter */
+            align-items: flex-start;
+        }
+
+        .video-feed-section {
+            flex: 3; /* ให้วิดีโอใช้พื้นที่ 3 ส่วน */
+            text-align: center;
+        }
+
+        .plc-counter-section {
+            flex: 1; /* ให้ counter ใช้พื้นที่ 1 ส่วน */
+            padding-top: 0;
+            position: relative;
+            right: 100px;
+            bottom: 25px;
+        }
+        
+        /* CSS สำหรับกล่องแสดงค่า Counter (คัดลอกจาก index.html ของ PLC) */
+        .counter-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        .counter-item { background-color: #4a627a; padding: 1rem 1.5rem; border-radius: 8px; border-left: 5px solid #007BFF; text-align: center; }
+        .counter-item h2 { margin: 0 0 0.5rem 0; color: #ffffff; font-size: 1.2rem; }
+        .counter-value { font-size: 2.5rem; font-weight: bold; color: #ffffff; }
+        .error { color: #2c3e50; font-weight: bold; }
+
+        /* วางโค้ดนี้ไว้ใน <style> block */
+
+.plc-counter-section .reset-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background-color: #2c3e50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.plc-counter-section .reset-btn:hover {
+    background-color: #2c3e50;
+    /* 2c3e50 */
+}
+ .counter1{
+    text-align: center;
+ }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">RST</div>
+            <nav>
+                <ul>
+                    <li class="active"><a href="{{ url_for('schedule') }}">Event</a></li>
+                    <li><a href="{{ url_for('index') }}">Device Control</a></li>
+                    <li><a href="{{ url_for('settings') }}">Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header"></header>
+            
+            <section class="camera-select-container">
+                <label for="camera-source-select">เลือกแหล่งที่มาของกล้อง:</label>
+                <select id="camera-source-select">
+                    <option value="0">กล้องเริ่มต้น</option>
+                    <option value="1">กล้อง USBภายนอก 1</option>
+                    <option value="2">กล้อง USBภายนอก 2</option>
+                </select>
+            </section>
+
+            <div class="main-display-area">
+                <section class="video-feed-section">
+                    <img id="video-feed-img" src="{{ url_for('video_feed') }}" width="100%" alt="Live Feed" style="border: 1px solid #4a627a; border-radius: 8px; max-width: 800px;">
+                </section>
+
+                <section class="plc-counter-section">
+                    <h2 class="counter1">Counter</h2>
+                    <div class="counter-grid">
+                        <div class="counter-item">
+                            <h2>Small long</h2>
+                            <p id="counter-b065" class="counter-value">...</p>
+                        </div>
+                        <div class="counter-item">
+                            <h2>Big short</h2>
+                            <p id="counter-b063" class="counter-value">...</p>
+                        </div>
+                        <div class="counter-item">
+                            <h2>Small short </h2>
+                            <p id="counter-b074" class="counter-value">...</p>
+                        </div>
+                        <div>
+                            <button id="reset-plc-counters-btn" class="reset-btn"> </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cameraSourceSelect = document.getElementById('camera-source-select');
+            const videoFeedImg = document.getElementById('video-feed-img');
+            
+            // --- ส่วนของ Counter ที่เพิ่มเข้ามา ---
+            const bigShortCountEl = document.getElementById('count-big-short');
+            const smallShortCountEl = document.getElementById('count-small-short');
+            const smallLongCountEl = document.getElementById('count-small-long');
+
+            const resetButton = document.getElementById('reset-plc-counters-btn');
+
+    resetButton.addEventListener('click', async () => {
+        // ถามเพื่อยืนยันการกระทำ
+        if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตค่า Counter ทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+            return;
+        }
+
+        try {
+            // ส่งคำสั่งไปยัง API
+            const response = await fetch('/api/reset_logo_counters', {
+                method: 'POST'
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                alert('รีเซ็ตค่า Counter บน PLC เรียบร้อยแล้ว!');
+                // เรียกฟังก์ชันดึงข้อมูลใหม่ทันทีเพื่ออัปเดตหน้าจอ
+                fetchPlcData(); 
+            } else {
+                throw new Error(result.error || 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
+            }
+
+        } catch (error) {
+            console.error("เกิดข้อผิดพลาดในการรีเซ็ตค่า Counter:", error);
+            alert(`เกิดข้อผิดพลาด: ${error.message}`);
+        }
+    });
+    
+            async function updateCounts() {
+                try {
+                    const response = await fetch('/api/get_event_counts');
+                    const counts = await response.json();
+                    
+                    bigShortCountEl.textContent = counts.big_short || 0;
+                    smallShortCountEl.textContent = counts.small_short || 0;
+                    smallLongCountEl.textContent = counts.small_long || 0;
+
+                } catch (error) {
+                    console.error("Error fetching event counts:", error);
+                }
+            }
+            // --- จบส่วนของ Counter ---
+
+
+            // Function to set the camera source via API
+            async function setCameraSource(source) {
+                try {
+                    const response = await fetch('/api/set_camera_source', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ source: source })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        console.log(result.message);
+                        videoFeedImg.src = "{{ url_for('video_feed') }}" + "?" + new Date().getTime();
+                    } else {
+                        console.error("Error setting camera source:", result.error);
+                        alert("Error setting camera source: " + result.error);
+                    }
+                } catch (error) {
+                    console.error("Network error setting camera source:", error);
+                    alert("Network error: Could not set camera source.");
+                }
+            }
+
+            // Function to get the current camera source from API and set the dropdown
+            async function getCurrentCameraSource() {
+                try {
+                    const response = await fetch('/api/get_camera_source');
+                    const data = await response.json();
+                    if (data.current_source !== undefined) {
+                        let found = false;
+                        for (let i = 0; i < cameraSourceSelect.options.length; i++) {
+                            if (cameraSourceSelect.options[i].value == data.current_source) {
+                                cameraSourceSelect.selectedIndex = i;
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error fetching current camera source:", error);
+                }
+            }
+
+            // Event listener for dropdown change
+            cameraSourceSelect.addEventListener('change', function() {
+                setCameraSource(this.value);
+            });
+
+            // On page load, set the dropdown to the current camera source
+            getCurrentCameraSource();
+
+            // --- ส่วนของ Counter ที่เพิ่มเข้ามา ---
+            // Update counts immediately on page load
+            updateCounts(); 
+            // Then update every 2 seconds
+            setInterval(updateCounts, 2000); 
+            // --- จบส่วนของ Counter ---
+             async function fetchPlcData() {
+                try {
+                    const response = await fetch('/api/data');
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    if (data.error) throw new Error(data.error);
+
+                    document.getElementById('counter-b065').textContent = data.B065_Counter;
+                    document.getElementById('counter-b063').textContent = data.B063_Counter;
+                    document.getElementById('counter-b074').textContent = data.B074_Counter;
+                    document.querySelectorAll('.counter-value').forEach(el => el.classList.remove('error'));
+
+                } catch (error) {
+                    console.error("เกิดข้อผิดพลาดในการดึงข้อมูล PLC:", error);
+                    const errorMessage = "ผิดพลาด";
+                    document.getElementById('counter-b065').textContent = errorMessage;
+                    document.getElementById('counter-b063').textContent = errorMessage;
+                    document.getElementById('counter-b074').textContent = errorMessage;
+                    document.querySelectorAll('.counter-value').forEach(el => el.classList.add('error'));
+                }
+            }
+
+            // เรียกใช้ฟังก์ชันดึงข้อมูล PLC ทันทีและตั้งเวลาอัปเดตทุก 2 วินาที
+            fetchPlcData();
+            setInterval(fetchPlcData, 2000);
+            // --- สิ้นสุดส่วนของ JavaScript ที่เพิ่มเข้ามา ---
+        });
+    </script>
+</body>
+</html>

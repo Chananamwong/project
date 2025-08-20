@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['big_short', 'small_long', 'small_short']
+
+roboflow:
+  workspace: detect-uvftp
+  project: box-i2y56
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/detect-uvftp/box-i2y56/dataset/2
